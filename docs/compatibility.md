@@ -12,6 +12,8 @@ During development, 1.6.0 also passed the local CLI contract suite as a candidat
 - **1.8.0:** Global installs from a local folder are recorded in the global lock (see [source support](#source-support-and-limits)).
 - **1.8.0:** The agent catalogue moves from `dist/cli.mjs` into `dist/_chunks/remove.mjs`. Its contents are unchanged.
 
+Candidate 1.11.0 also passes the live suite. It moves the agent catalogue again, to an `AGENT_SPECS` table in `dist/_chunks/discovery.mjs`, with the same agents.
+
 Probing a candidate does not automatically enable it for normal use.
 
 ## Lock files
