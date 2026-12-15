@@ -12,6 +12,12 @@ contract and release process.
 
 ## [Unreleased]
 
+### Fixed
+
+- The scheduled compatibility probe passes against npm skills 1.11.0, which
+  moved its agent catalogue to a new place in the package. The catalogue itself is
+  unchanged.
+
 ## [0.4.0] - 2026-11-25
 
 ### Added

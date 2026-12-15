@@ -17,18 +17,31 @@ from .git_server import git
 
 pytestmark = pytest.mark.integration
 
+# How each release bundles its agent catalogue: the object it is declared as, and the
+# (id, display name) pairs inside. skills 1.8.0 moved `agents` from cli.mjs into a shared
+# chunk; 1.11.0 replaced it with an `AGENT_SPECS` table keyed by agent id.
+CATALOGUE_LAYOUTS = {
+    "const agents = {": r'\n\t\tname: "([^"]+)",\n\t\tdisplayName: "([^"]+)"',
+    "const AGENT_SPECS = {": r'\n\t"?([\w-]+)"?: \{\n\t\tdisplayName: "([^"]+)"',
+}
+
 
 async def test_agent_catalogue_matches_managed_cli(real_service):
     dist = real_service.runtime.entry.parent.parent / "dist"
-    # skills 1.8.0 moved the catalogue from cli.mjs into a shared chunk.
     sources = [
         path.read_text(encoding="utf-8")
         for path in [dist / "cli.mjs", *sorted(dist.glob("_chunks/*.mjs"))]
     ]
-    defining = [source for source in sources if "const agents = {" in source]
+    defining = [
+        (source, marker, pattern)
+        for source in sources
+        for marker, pattern in CATALOGUE_LAYOUTS.items()
+        if marker in source
+    ]
     assert len(defining) == 1, "expected exactly one agent catalogue in the package"
-    catalogue = defining[0].split("const agents = {", 1)[1].split("\n};", 1)[0]
-    upstream = dict(re.findall(r'\n\t\tname: "([^"]+)",\n\t\tdisplayName: "([^"]+)"', catalogue))
+    source, marker, pattern = defining[0]
+    catalogue = source.split(marker, 1)[1].split("\n};", 1)[0]
+    upstream = dict(re.findall(pattern, catalogue))
     assert upstream == dict(AGENTS)
 
 
