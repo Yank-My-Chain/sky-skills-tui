@@ -7,7 +7,7 @@ import shutil
 import pytest
 from textual.widgets import DataTable, Input, SelectionList, Static
 
-from sky_skills_tui.agents import AGENTS
+from sky_skills_tui.agents import catalogue
 from sky_skills_tui.app import SkillsApp
 from sky_skills_tui.models import Status, lock_schemas
 from sky_skills_tui.runtime import CommandError, CompatibilityError
@@ -40,9 +40,9 @@ async def test_agent_catalogue_matches_managed_cli(real_service):
     ]
     assert len(defining) == 1, "expected exactly one agent catalogue in the package"
     source, marker, pattern = defining[0]
-    catalogue = source.split(marker, 1)[1].split("\n};", 1)[0]
-    upstream = dict(re.findall(pattern, catalogue))
-    assert upstream == dict(AGENTS)
+    declared = source.split(marker, 1)[1].split("\n};", 1)[0]
+    upstream = dict(re.findall(pattern, declared))
+    assert upstream == dict(catalogue(real_service.runtime.requested_version))
 
 
 @pytest.mark.parametrize("scope,copy", [("project", False), ("global", True)])

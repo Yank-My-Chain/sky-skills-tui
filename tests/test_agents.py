@@ -5,7 +5,7 @@ import json
 import pytest
 from textual.widgets import Button, Input, Static
 
-from sky_skills_tui.agents import AGENT_IDS, AGENTS, COMMON_AGENTS, selected_agents
+from sky_skills_tui.agents import AGENT_IDS, AGENTS, COMMON_AGENTS, catalogue, selected_agents
 from sky_skills_tui.app import SkillsApp
 from sky_skills_tui.preferences import AgentPreferences
 from sky_skills_tui.screens import (
@@ -213,3 +213,12 @@ def test_failed_preferences_write_preserves_previous_default(tmp_path, monkeypat
         preferences.save("cursor")
     assert preferences.load() == "codex"
     assert not list(tmp_path.glob(".agents-*"))
+
+
+def test_catalogue_drops_agents_only_from_releases_without_them():
+    assert catalogue("1.7.0") == AGENTS
+    assert catalogue("1.11.0") == AGENTS
+    later = dict(catalogue("1.12.1"))
+    assert "iflow-cli" not in later
+    assert len(later) == len(AGENTS) - 1
+    assert catalogue("1.12.2") == catalogue("1.12.1")
