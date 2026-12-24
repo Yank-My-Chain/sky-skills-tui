@@ -17,6 +17,9 @@ contract and release process.
 - The scheduled compatibility probe passes against npm skills 1.11.0, which
   moved its agent catalogue to a new place in the package. The catalogue itself is
   unchanged.
+- The scheduled compatibility probe passes against npm skills 1.12.1 and 1.12.2,
+  which drop iFlow CLI from their agent catalogue. Sky still offers iFlow CLI with
+  the supported releases.
 
 ## [0.4.0] - 2026-11-25
 

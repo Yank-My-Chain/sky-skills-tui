@@ -5,6 +5,8 @@ Source: https://registry.npmjs.org/skills/-/skills-1.7.0.tgz, package/dist/cli.m
 since 1.11.0). The live compatibility suite verifies this metadata against the managed CLI.
 """
 
+from .runtime import release
+
 COMMON_AGENTS = ("codex", "github-copilot", "cursor", "claude-code", "gemini-cli", "opencode")
 
 # Common targets first; the remaining display names are alphabetical.
@@ -90,6 +92,21 @@ AGENTS: tuple[tuple[str, str], ...] = (
     ("zenflow", "Zenflow"),
 )
 AGENT_IDS = frozenset(identifier for identifier, _ in AGENTS)
+
+# Agents a later release dropped from its catalogue, with the first release without them.
+# AGENTS stays the catalogue of every supported release; before Sky supports a release
+# listed here, the picker and saved targets must use catalogue() for that release.
+RETIRED_AGENTS = {"iflow-cli": "1.12.1"}
+
+
+def catalogue(version: str) -> tuple[tuple[str, str], ...]:
+    """The agent targets that the given npm skills release accepts."""
+    return tuple(
+        (identifier, name)
+        for identifier, name in AGENTS
+        if identifier not in RETIRED_AGENTS
+        or release(version) < release(RETIRED_AGENTS[identifier])
+    )
 
 
 def selected_agents(value: str) -> set[str]:

@@ -14,6 +14,8 @@ During development, 1.6.0 also passed the local CLI contract suite as a candidat
 
 Candidate 1.11.0 also passes the live suite. It moves the agent catalogue again, to an `AGENT_SPECS` table in `dist/_chunks/discovery.mjs`, with the same agents.
 
+Candidates 1.12.1 and 1.12.2 also pass the live suite. They drop iFlow CLI (`iflow-cli`) from the agent catalogue and keep the other 78 agents. Sky's picker still offers iFlow CLI, because every supported release accepts it. `RETIRED_AGENTS` in `agents.py` records the change, and the contract test checks each release against the catalogue for that release. Before Sky supports 1.12.1 or later, the picker and saved agent targets must use that release's catalogue.
+
 Probing a candidate does not automatically enable it for normal use.
 
 ## Lock files
